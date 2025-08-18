@@ -218,58 +218,69 @@ body {
     min-height: 300px;
 }
 
-/* 数据列表样式 */
+/* 数据列表样式优化 */
 .data-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
 }
 
 .data-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px;
-    border: 1px solid #e6e6e6;
-    border-radius: 4px;
-    background: #fff;
-    transition: all 0.3s;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    overflow: hidden;
 }
 
 .data-item:hover {
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
 }
 
-.data-info {
+.data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 12px;
+    padding: 16px;
+}
+
+.data-column {
     display: flex;
-    gap: 30px;
+    flex-direction: column;
     align-items: center;
+    text-align: center;
 }
 
 .data-label {
     font-size: 12px;
-    color: #999;
+    color: #6c757d;
+    margin-bottom: 4px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin-bottom: 4px;
 }
 
 .data-value {
-    font-weight: 500;
     font-size: 14px;
+    font-weight: 500;
     color: #333;
 }
 
-.badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    font-size: 12px;
-    font-weight: 500;
-    background: #1E9FFF;
-    color: #fff;
-    border-radius: 20px;
-    white-space: nowrap;
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .data-list {
+        grid-template-columns: 1fr;
+    }
+
+    .data-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .data-grid {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 /* 空状态样式 */
@@ -277,25 +288,6 @@ body {
     text-align: center;
     padding: 48px 24px;
     color: #999;
-}
-
-/* 响应式调整 */
-@media (max-width: 768px) {
-    .chart-container {
-        height: 300px;
-    }
-    
-    .data-info {
-        flex-direction: column;
-        gap: 10px;
-        align-items: flex-start;
-    }
-    
-    .data-item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
 }
 
 /* Layui 布局调整 */
@@ -333,4 +325,162 @@ body {
 /* 图表区域间距 */
 #chartSection .layui-card-body {
     padding: 20px;
+}
+/* 多区间查询样式 */
+#queryRanges {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.range-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.range-item input {
+    flex: 1;
+    padding: 8px 12px;
+}
+
+.range-separator {
+    color: #666;
+    font-weight: bold;
+}
+
+.range-item .removeBtn {
+    margin-left: auto;
+}
+
+.layui-logo {
+    /* 确保完整显示系统名称 */
+    width: auto !important;
+    padding: 0 20px !important;
+    /* 增大系统名称字体 */
+    font-size: 18px !important;
+}
+/* 左侧导航菜单字体大小 */
+.layui-nav-tree .layui-nav-item a {
+    font-size: 16px !important;
+    padding: 15px 20px !important; /* 增加内边距让点击区域更大 */
+}
+
+/* 顶部导航栏字体大小（如果需要） */
+.layui-nav {
+    font-size: 16px !important;
+}
+
+/* 修复左侧菜单栏文字显示不全问题 */
+.layui-nav-tree .layui-nav-item a {
+    /* 增加行高确保文字完全显示 */
+    line-height: 40px !important;
+    /* 增加高度预留足够空间 */
+    height: 40px !important;
+    /* 确保文字不被截断 */
+    overflow: visible !important;
+    white-space: nowrap !important;
+}
+
+/* 调整菜单项容器高度 */
+.layui-nav-tree .layui-nav-item {
+    line-height: 40px !important;
+}
+
+/* 修复子菜单文字溢出问题 */
+.layui-nav-tree .layui-nav-item {
+    /* 确保菜单项容器足够宽 */
+    width: 100%;
+    overflow: visible; /* 允许内容自然展开 */
+}
+
+.layui-nav-tree .layui-nav-item a {
+    /* 限制最大宽度，超出部分不换行 */
+    max-width: 100%;
+    white-space: nowrap; /* 禁止文字换行 */
+    padding-right: 30px !important; /* 增加右侧内边距，避免文字贴边 */
+    box-sizing: border-box; /* 确保内边距包含在宽度计算中 */
+}
+
+/* 修复子菜单容器溢出 */
+.layui-nav-tree .layui-nav-child {
+    width: 100%; /* 子菜单宽度与父容器一致 */
+    box-sizing: border-box;
+    padding: 0; /* 清除默认内边距 */
+}
+
+.layui-nav-tree .layui-nav-child a {
+    padding-left: 40px !important; /* 子菜单缩进，避免内容溢出 */
+}
+
+/* 调整子菜单整体布局，避免文字溢出到底部 */
+.layui-nav-tree .layui-nav-child {
+    padding: 5px 0; /* 增加子菜单内边距，给文字预留垂直空间 */
+}
+
+/* 精确控制菜单项垂直布局 */
+.layui-nav-tree .layui-nav-item a {
+    line-height: 1.6 !important; /* 基于字体大小的自然行高 */
+    padding-top: 12px !important; /* 增加顶部内边距 */
+    padding-bottom: 12px !important; /* 增加底部内边距 */
+    height: auto !important; /* 取消固定高度，让内容决定高度 */
+}
+
+/* 修复子菜单层级的溢出问题 */
+.layui-nav-tree .layui-nav-item .layui-nav-child a {
+    padding-left: 50px !important; /* 调整子菜单缩进，避免左侧溢出 */
+    white-space: nowrap; /* 确保文字不换行 */
+}
+
+/* 确保菜单容器不裁剪内容 */
+.layui-side-scroll {
+    overflow: visible !important; /* 允许菜单内容自然展开 */
+}
+
+/* 美化暂无数据提示样式 */
+.no-data-container {
+    text-align: center;
+    padding: 60px 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    margin: 20px 0;
+    color: #666;
+}
+
+.no-data-icon {
+    margin-bottom: 20px;
+    color: #ccc;
+}
+
+.no-data-text {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #999;
+}
+
+.no-data-subtext {
+    font-size: 14px;
+    margin-bottom: 20px;
+    color: #bbb;
+}
+
+/* 分页器样式调整 */
+.pagination-container {
+    clear: both;
+    padding: 20px 0;
+}
+
+/* 确保数据列表和分页器之间有足够间距 */
+#dataList {
+    margin-bottom: 20px;
+}
+
+/* 数据项样式优化，与空状态保持视觉协调 */
+.data-item {
+    background: #fff;
+    border-radius: 4px;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
