@@ -48,15 +48,29 @@ function renderDataList(data) {
     if (!dataListElement) return;
 
     if (!Array.isArray(data) || data.length === 0) {
-        dataListElement.innerHTML = `<div class="no-data-container">
+        dataListElement.innerHTML = `
+            <div class="no-data-container">
                 <div class="no-data-icon">
-                    <i class="layui-icon layui-icon-empty" style="font-size: 48px;"></i>
+                    <i class="layui-icon layui-icon-search" style="font-size: 64px; color: #bbb;"></i>
                 </div>
-                <div class="no-data-text">暂无符合条件的数据</div>
+                <div class="no-data-text">没有找到符合条件的数据</div>
+                <div class="no-data-subtext">请尝试调整查询条件，或重置后查看全部数据</div>
+                <button id="resetFromEmpty" class="layui-btn layui-btn-primary">
+                    <i class="layui-icon layui-icon-refresh"></i> 重置查询
+                </button>
             </div>`;
+        dataListElement.classList.add('is-empty');
+        
+        // 给按钮绑定事件
+        const resetBtn = document.getElementById('resetFromEmpty');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                document.getElementById('resetBtn').click(); // 调用原来的重置逻辑
+            });
+        }
         return;
     }
-
+    dataListElement.classList.remove('is-empty');
     dataListElement.innerHTML = data.map(flight => `
         <div class="data-item">
             <div class="data-grid">
@@ -119,62 +133,112 @@ function updateChartsByRanges(data, ranges, title) {
     // 显示图表区
     chartCardDom.style.display = 'block';
 
-    // 柱状图
-    const barOption = {
-        title: { text: `${title}区间分布` },
-        xAxis: { type: 'category', data: Object.keys(rangeStats) },
-        yAxis: { type: 'value' },
-        series: [{
-            type: 'bar',
-            data: Object.values(rangeStats),
-            itemStyle: {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                    { offset: 0, color: '#83bff6' },
-                    { offset: 0.5, color: '#188df0' },
-                    { offset: 1, color: '#188df0' }
-                ])
-            },
-            // 添加数据标签配置
-            label: {
-                show: true,
-                position: 'top', // 标签显示在柱子顶部
-                formatter: '{c}', // 显示数值
-                textStyle: {
-                    color: '#333', // 标签颜色
-                    fontSize: 12 // 标签大小
-                }
-            }
-        }]
-    };
+    const barChartDom = document.getElementById('barChart');
+    const pieChartDom = document.getElementById('pieChart');
+    const barParent = barChartDom.parentElement;
+    const pieParent = pieChartDom.parentElement;
 
-    // 饼图
-    const pieOption = {
-        title: { text: `${title}区间占比` },
-        tooltip: {
-            trigger: 'item',
-            formatter: '{b}<br/>{c} ({d}%)' // 显示名称、数量和百分比
-        },
-        series: [{
-            type: 'pie',
-            radius: '50%',
-            data: Object.entries(rangeStats).map(([name, value]) => ({ name, value })),
-            label: {
-                show: true,
-                formatter: '{b}', // 显示名称
-                textStyle: {
-                    fontSize: 12
-                }
-            },
-            labelLine: {
-                show: true,
-                length: 15,
-                length2: 15
-            }
-        }]
-    };
+    if (title === "飞行时间") {
+        // 隐藏饼图父容器
+        pieParent.style.display = 'none';
 
-    barChart.setOption(barOption);
-    pieChart.setOption(pieOption);
+        // 让 barChart 父容器占满，并启用居中样式
+        barParent.classList.remove('layui-col-md6');
+        barParent.classList.add('layui-col-md12', 'chart-full');
+
+        const lineOption = {
+            title: { text: `${title}区间趋势`, left: 'center' },
+            grid: { left: '8%', right: '8%', top: 60, bottom: 40 },
+            xAxis: { type: 'category', data: Object.keys(rangeStats) },
+            yAxis: { type: 'value' },
+            series: [{
+                type: 'line',
+                smooth: true,
+                symbolSize: 10,
+                lineStyle: { width: 3 },
+                data: Object.values(rangeStats),
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}',
+                    textStyle: { fontSize: 14 }
+                }
+            }]
+        };
+        barChart.setOption(lineOption);
+    } else {
+        // 恢复饼图父容器
+        pieParent.style.display = 'block';
+
+        // 恢复 barChart 父容器为左右并排
+        barParent.classList.remove('layui-col-md12', 'chart-full');
+        barParent.classList.add('layui-col-md6');
+
+        const barOption = {
+            title: { text: `${title}区间分布` },
+            xAxis: { type: 'category', data: Object.keys(rangeStats) },
+            yAxis: { type: 'value' },
+            series: [{
+                type: 'bar',
+                data: Object.values(rangeStats),
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                        { offset: 0, color: '#83bff6' },
+                        { offset: 0.5, color: '#188df0' },
+                        { offset: 1, color: '#188df0' }
+                    ])
+                },
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: '{c}',
+                    textStyle: { color: '#333', fontSize: 12 }
+                }
+            }]
+        };
+
+        const pieOption = {
+            title: { text: `${title}区间占比` },
+            tooltip: {
+                trigger: 'item',
+                formatter: '{b}<br/>{c} ({d}%)'
+            },
+            series: [{
+                type: 'pie',
+                radius: '50%',
+                data: Object.entries(rangeStats).map(([name, value]) => ({ name, value })),
+                label: { show: true, formatter: '{b}', textStyle: { fontSize: 12 } },
+                labelLine: { show: true, length: 15, length2: 15 }
+            }]
+        };
+
+        barChart.setOption(barOption);
+        pieChart.setOption(pieOption);
+    }
+}
+
+
+
+// 获取历史区间
+async function fetchHistoryRanges(queryType) {
+    const endpoint = queryType && queryType !== QueryType.ALL ? queryType : QueryType.BIRTH_RANGE;
+    try {
+        const response = await fetch(`${API_BASE_URL}/${endpoint}/history`, {
+            headers: { 'Accept': 'application/json' }
+        });
+        const result = await response.json();
+        const raw = (result && (result.data && (result.data.ranges || result.data))) || result.ranges || [];
+        const ranges = Array.isArray(raw) ? raw : [];
+        return ranges
+            .map(r => ({ start: r.start, end: r.end }))
+            .filter(r => r.start !== undefined && r.end !== undefined);
+    } catch (error) {
+        console.error('获取历史区间失败:', error);
+        if (typeof layui !== 'undefined' && layui.layer) {
+            layui.layer.msg('获取历史区间失败，请稍后重试', { icon: 2 });
+        }
+        return [];
+    }
 }
 
 // 获取飞行数据
@@ -275,8 +339,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const target = event.target.closest('a');
                 if (!target) return;
                 const queryType = target.getAttribute('lay-id');
-                document.querySelector('.layui-nav-itemed').classList.remove('layui-nav-itemed');
-                target.classList.add('layui-nav-itemed');
+                const currentLi = target.closest('li.layui-nav-item');
+                document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(li => {
+                    li.classList.remove('layui-nav-itemed', 'layui-this');
+                });
+                if (currentLi) {
+                    currentLi.classList.add('layui-nav-itemed', 'layui-this');
+                }
                 switch (queryType) {
                     case 'birthYearQuery':
                         AppState.currentQueryType = QueryType.BIRTH_RANGE;
@@ -288,7 +357,22 @@ document.addEventListener('DOMContentLoaded', () => {
                         AppState.currentQueryType = QueryType.TIME_RANGE;
                         break;
                 }
-
+                // 清空查询条件输入框，恢复默认一个区间
+                const queryRanges = document.getElementById('queryRanges');
+                if (queryRanges) {
+                    queryRanges.innerHTML = `
+                        <div class="range-item">
+                            <input type="number" class="layui-input startYear" placeholder="起始值">
+                            <span class="range-separator">-</span>
+                            <input type="number" class="layui-input endYear" placeholder="结束值">
+                            <button type="button" class="layui-btn layui-btn-danger layui-btn-sm removeBtn">删除</button>
+                        </div>
+                    `;
+                    // 重新绑定删除按钮事件
+                    queryRanges.querySelector('.removeBtn').addEventListener('click', function () {
+                        queryRanges.removeChild(this.closest('.range-item'));
+                    });
+                }
                 AppState.searchParams = {};
                 fetchFlightData();
             });
@@ -312,6 +396,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 div.querySelector('.removeBtn').addEventListener('click', () => {
                     container.removeChild(div);
                 });
+            });
+        }
+
+        // 历史区间
+        const loadHistoryBtn = document.getElementById('loadHistoryBtn');
+        if (loadHistoryBtn) {
+            loadHistoryBtn.addEventListener('click', async () => {
+                // 若未选择类型，默认按出生年份
+                if (!AppState.currentQueryType || AppState.currentQueryType === QueryType.ALL) {
+                    AppState.currentQueryType = QueryType.BIRTH_RANGE;
+                }
+
+                const ranges = await fetchHistoryRanges(AppState.currentQueryType);
+                if (!ranges || ranges.length === 0) {
+                    layui.layer.msg('暂无历史区间', { icon: 0 });
+                    return;
+                }
+
+                const container = document.getElementById('queryRanges');
+                if (!container) return;
+                container.innerHTML = '';
+                ranges.forEach(r => {
+                    const div = document.createElement('div');
+                    div.className = 'range-item';
+                    div.innerHTML = `
+                        <input type="number" class="layui-input startYear" placeholder="起始值" value="${r.start}">
+                        <span class="range-separator">-</span>
+                        <input type="number" class="layui-input endYear" placeholder="结束值" value="${r.end}">
+                        <button type="button" class="layui-btn layui-btn-danger layui-btn-sm removeBtn">删除</button>
+                    `;
+                    container.appendChild(div);
+                    div.querySelector('.removeBtn').addEventListener('click', () => {
+                        container.removeChild(div);
+                    });
+                });
+
+                AppState.searchParams = { ranges };
+                fetchFlightData(1, AppState.searchParams);
             });
         }
 
